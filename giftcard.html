@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gift Cards & Coupons - Cafe Infinity</title>
+
+  <style>
+    body { background:#fff8f0; font-family:Arial; padding:20px; }
+    h2 { color:#3e2723; margin-bottom:10px; }
+
+    .card {
+      background:white; padding:20px; border-radius:12px;
+      box-shadow:0 2px 8px rgba(0,0,0,0.1); margin-bottom:20px;
+      max-width:600px; margin:auto;
+    }
+
+    .coupon {
+      border-left:6px solid #3e2723; padding:16px; 
+      margin-bottom:16px; background:#faf4ee; border-radius:8px;
+    }
+
+    .btn {
+      padding:10px 20px; background:#3e2723; color:white; 
+      border:none; border-radius:6px; cursor:pointer; text-decoration:none;
+      display:inline-block;
+    }
+
+    .copy-btn {
+      float:right; background:#4B2E05; padding:6px 10px;
+      border:none; color:white; border-radius:6px;
+      cursor:pointer; font-size:12px;
+    }
+
+    .conditions {
+      font-size:14px; color:#6a4e3a; margin-top:6px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>🎁 Gift Cards & Coupons</h2>
+<p>Use these coupons to get discounts on your next order!</p>
+
+<div class="card">
+  <h3>Available Coupons</h3>
+
+  <div id="couponList"></div>
+
+  <a href="payment.html" class="btn">Use Coupon</a>
+</div>
+
+<script>
+// Full coupon list with descriptions & conditions
+const COUPONS = {
+  // BOGO (Buy 1 Get 1)
+  BOGOCOFFEE:{desc:'Buy 1 Get 1 Free Hot Coffee', cond:'Valid on Hot Coffee only. Cheapest item free.'},
+  BOGOCAPPU:{desc:'Buy 1 Get 1 Free Cappuccino', cond:'Valid once per order.'},
+  BOGOCOLD:{desc:'Buy 1 Get 1 Free Cold Coffee', cond:'Cannot combine with DRINKS15.'},
+  BOGOCAKE:{desc:'Buy 1 Get 1 Free Chocolate Pastry', cond:'Only on pastry items.'},
+  BOGOBROWNIE:{desc:'Buy 1 Get 1 Free Chocolate Brownie', cond:'Extra toppings not included.'},
+  BOGOPIZZA:{desc:'Buy 1 Get 1 Free Veg Pizza', cond:'Free item must be same size.'},
+  BOGOSANDWICH:{desc:'Buy 1 Get 1 Free Grilled Sandwich', cond:'Not valid during Happy Hours.'},
+  BOGOBURGER:{desc:'Buy 1 Get 1 Free Cheese Burger', cond:'Valid twice per day.'},
+  BOGOFRIES:{desc:'Buy 1 Get 1 Free French Fries', cond:'Large fries excluded.'},
+  BOGOMILKSHAKE:{desc:'Buy 1 Get 1 Free Strawberry Milkshake', cond:'No customization allowed.'},
+
+  // Category Discounts
+  DESSERT20:{desc:'20% OFF on Desserts', cond:'Cakes above ₹300 not included.'},
+  SWEET15:{desc:'15% OFF on Sweets', cond:'Valid only on sugar-based sweets.'},
+  DRINKS15:{desc:'15% OFF on Drinks', cond:'Excludes energy drinks.'},
+  BEV25:{desc:'25% OFF on Beverages', cond:'Valid on premium beverages only.'},
+  FOOD10:{desc:'10% OFF on Food Items', cond:'Pizza combo meals excluded.'},
+  MEAL5:{desc:'5% OFF on Meals', cond:'Applicable only on meal combos.'},
+  SNACK5:{desc:'5% OFF on Snacks', cond:'Not valid on large fries.'},
+
+  // Gift Coupons
+  GIFT30:{desc:'30% OFF your total order (max ₹300)', cond:'Minimum order ₹500 required.'},
+  FREEDRINK:{desc:'Buy any food item → Get 1 Drink FREE', cond:'Free drink value up to ₹150.'}
+};
+
+// Insert coupons into page
+let box = document.getElementById('couponList');
+
+box.innerHTML = Object.keys(COUPONS).map(code => `
+  <div class="coupon">
+    <button class="copy-btn" onclick="copyCode('${code}')">Copy</button>
+    <h4>✨ Coupon Code: <b>${code}</b></h4>
+    <p>${COUPONS[code].desc}</p>
+
+    <div class="conditions">
+      <b>Conditions:</b> ${COUPONS[code].cond}
+    </div>
+  </div>
+`).join("");
+
+// Copy button function
+function copyCode(code) {
+  navigator.clipboard.writeText(code);
+  alert(code + " copied successfully!");
+}
+</script>
+
+</body>
+</html>

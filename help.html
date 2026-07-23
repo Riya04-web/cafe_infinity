@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+  <title>Help Centre - Cafe Infinity</title>
+  <style>
+    body { background:#fff8f0; font-family:Arial; padding:20px; }
+    .box { background:white; padding:20px; border-radius:10px; 
+           box-shadow:0 2px 10px rgba(0,0,0,0.1); max-width:600px; margin:auto; }
+    h2 { color:#3e2723; text-align:center; }
+    .faq { margin-top:20px; }
+    .faq h3 { cursor:pointer; background:#f5e8d8; padding:10px; border-radius:6px; }
+    .faq p { display:none; padding:10px; background:white; border-left:4px solid #3e2723; }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h2>Help Centre ☎️</h2>
+
+  <div class="faq">
+    <h3 onclick="toggleFAQ(this)">📦 How can I track my order?</h3>
+    <p>You will receive live updates once your order is dispatched.</p>
+
+    <h3 onclick="toggleFAQ(this)">💰 What payment methods do you accept?</h3>
+    <p>We accept UPI, Cash on Delivery, and Card payments.</p>
+
+    <h3 onclick="toggleFAQ(this)">🎫 How do I use a coupon?</h3>
+    <p>Go to the Payment page → Enter coupon code → Apply Coupon.</p>
+
+    <h3 onclick="toggleFAQ(this)">📄 Can I get a bill/receipt?</h3>
+    <p>Yes, the "Print Bill" button in Cart will generate your receipt.</p>
+
+    <h3 onclick="toggleFAQ(this)">📞 How to contact support?</h3>
+    <p>Email us at <b>support@cafeinfinity.com</b> or call <b>+91 98765 43210</b>.</p>
+  </div>
+
+  <a href="index.html">
+    <button style="margin-top:20px; width:100%; padding:10px; background:#3e2723; color:white; border:none; border-radius:6px;">
+      Back to Home
+    </button>
+  </a>
+</div>
+
+<script>
+function toggleFAQ(el) {
+  let next = el.nextElementSibling;
+  next.style.display = next.style.display === "block" ? "none" : "block";
+}
+</script>
+
+</body>
+</html>

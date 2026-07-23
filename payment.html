@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment - Cafe Infinity</title>
+  <style>
+    body { background:#fff8f0; font-family:Arial; padding:20px; }
+    .container {
+      max-width:420px; margin:auto; background:white; padding:20px;
+      border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,0.1);
+    }
+    h2 { text-align:center; color:#3e2723; margin-bottom:6px; }
+    input[type="text"] { width:100%; padding:10px; margin:10px 0; border:1px solid #ccc; border-radius:6px; }
+    button { background:#3e2723; color:white; padding:10px; border:none; border-radius:6px; cursor:pointer; width:100%; margin-top:10px; }
+    #totalBox { text-align:center; font-size:18px; margin:10px 0; color:#4B2E05; }
+    .suggestions { border:1px solid #ddd; border-radius:6px; background:white; max-height:150px; overflow:auto; display:none; }
+    .suggest-item { padding:8px; cursor:pointer; }
+    .suggest-item:hover { background:#f0e6d6; }
+    .coupon-info { background:#fff3e0; padding:10px; border-radius:8px; margin-top:10px; display:none; }
+    .applied-tag { display:inline-block; background:#e8f5e9; color:#2e7d32; padding:6px 10px; border-radius:6px; margin-top:10px; font-weight:bold; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Payment</h2>
+  <div id="totalBox">Total: ₹0</div>
+
+  <!-- Coupon Input -->
+  <input type="text" id="couponInput" placeholder="Enter Coupon Code">
+  <div id="suggestions" class="suggestions"></div>
+  <button id="applyCouponBtn">Apply Coupon</button>
+
+  <div id="couponResult"></div>
+  <div id="couponInfo" class="coupon-info"></div>
+
+  <!-- Cooking Instructions -->
+<h3 style="margin-top:20px;">🍽 Special Cooking Instructions</h3>
+<textarea id="cookNotes" 
+  placeholder="Example: Less spicy, extra cheese, no onions, etc." 
+  style="width:100%; height:80px; padding:10px; border-radius:6px; border:1px solid #ccc;">
+</textarea>
+
+<!-- Add Cutlery -->
+<div style="margin-top:18px;">
+  <input type="checkbox" id="cutleryCheck" style="transform:scale(1.3); margin-right:8px;">
+  <label for="cutleryCheck"><strong>Add Cutlery</strong> (Free)</label>
+</div>
+
+  <h3 style="text-align:center;margin-top:16px;">Select Payment Method</h3>
+
+  <!-- UPI -->
+  <div style="background:#ffe6c7;padding:12px;border-radius:8px;margin-top:10px;cursor:pointer;"
+       onclick="togglePay('upiBox')">UPI Payment</div>
+
+  <div id="upiBox" style="display:none;margin-top:8px;">
+    <input type="text" placeholder="Your UPI ID (example@upi)" />
+    <button onclick="payOnline()">Pay Now</button>
+
+  </div>
+
+  <!-- Card -->
+  <div style="background:#ffe6c7;padding:12px;border-radius:8px;margin-top:10px;cursor:pointer;"
+       onclick="togglePay('cardBox')">Card Payment</div>
+
+  <div id="cardBox" style="display:none;margin-top:8px;">
+    <input type="text" placeholder="Card Number" />
+    <input type="text" placeholder="Expiry (MM/YY)" />
+    <input type="text" placeholder="CVV" />
+    <button onclick="payOnline()">Pay Now</button>
+  </div>
+
+  <!-- COD -->
+  <div style="background:#ffe6c7;padding:12px;border-radius:8px;margin-top:10px;cursor:pointer;"
+       onclick="togglePay('codBox')">Cash on Delivery</div>
+
+  <div id="codBox" style="display:none;margin-top:8px;">
+    <button onclick="confirmCOD()">Confirm Order</button>
+
+  </div>
+
+</div>
+
+<script>
+/* ------------------------------
+   TOGGLE PAYMENT BOX
+------------------------------ */
+function togglePay(id) {
+  document.getElementById('upiBox').style.display = 'none';
+  document.getElementById('cardBox').style.display = 'none';
+  document.getElementById('codBox').style.display = 'none';
+  document.getElementById(id).style.display = 'block';
+}
+
+/* ------------------------------
+   LOAD CART TOTAL
+------------------------------ */
+function loadCart() {
+  return JSON.parse(localStorage.getItem('ci_cart') || '[]');
+}
+
+let cart = loadCart();
+let baseTotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+let finalTotal = baseTotal;
+
+document.getElementById('totalBox').innerText = `Total: ₹${baseTotal}`;
+
+/* ------------------------------
+   ALL COUPONS (FULL LIST)
+------------------------------ */
+const COUPONS = {
+  BOGOCOFFEE:{type:'bogo', target:'Hot Coffee', desc:'Buy 1 Get 1 Free Hot Coffee'},
+  BOGOCAPPU:{type:'bogo', target:'Cappuccino', desc:'Buy 1 Get 1 Free Cappuccino'},
+  BOGOCOLD:{type:'bogo', target:'Cold Coffee', desc:'Buy 1 Get 1 Free Cold Coffee'},
+  BOGOCAKE:{type:'bogo', target:'Chocolate Pastry', desc:'Buy 1 Get 1 Free Pastry'},
+  BOGOBROWNIE:{type:'bogo', target:'Chocolate Brownie', desc:'Buy 1 Get 1 Free Brownie'},
+  BOGOPIZZA:{type:'bogo', target:'Veg Pizza', desc:'Buy 1 Get 1 Free Pizza'},
+  BOGOSANDWICH:{type:'bogo', target:'Grilled Sandwich', desc:'Buy 1 Get 1 Free Sandwich'},
+  BOGOBURGER:{type:'bogo', target:'Cheese Burger', desc:'Buy 1 Get 1 Free Burger'},
+  BOGOFRIES:{type:'bogo', target:'French Fries', desc:'Buy 1 Get 1 Free Fries'},
+  BOGOMILKSHAKE:{type:'bogo', target:'Strawberry Milkshake', desc:'Buy 1 Get 1 Free Milkshake'},
+
+  DESSERT20:{type:'category', cat:'dessert', off:0.20, desc:'20% OFF Desserts'},
+  SWEET15:{type:'category', cat:'dessert', off:0.15, desc:'15% OFF Sweets'},
+  DRINKS15:{type:'category', cat:'drinks', off:0.15, desc:'15% OFF Drinks'},
+  BEV25:{type:'category', cat:'drinks', off:0.25, desc:'25% OFF Beverages'},
+  FOOD10:{type:'category', cat:'food', off:0.10, desc:'10% OFF Food Items'},
+  MEAL5:{type:'category', cat:'food', off:0.05, desc:'5% OFF Meals'},
+  SNACK5:{type:'category', cat:'snack', off:0.05, desc:'5% OFF Snacks'}
+};
+
+/* ------------------------------
+   CATEGORY MAP
+------------------------------ */
+const CATEGORIES = {
+  'Hot Coffee':'drinks', 'Cappuccino':'drinks', 'Cold Coffee':'drinks', 'Strawberry Milkshake':'drinks',
+  'Chocolate Pastry':'dessert', 'Chocolate Brownie':'dessert',
+  'Veg Pizza':'food', 'Grilled Sandwich':'food', 'Cheese Burger':'food',
+  'French Fries':'snack'
+};
+
+/* ------------------------------
+   COUPON SUGGESTIONS
+------------------------------ */
+const input = document.getElementById('couponInput');
+const suggestBox = document.getElementById('suggestions');
+
+input.addEventListener('input', () => {
+  const txt = input.value.toUpperCase();
+  let list = Object.keys(COUPONS).filter(c => c.includes(txt));
+
+  if (!list.length) {
+    suggestBox.style.display='none';
+    return;
+  }
+
+  suggestBox.innerHTML = list
+    .map(c => `<div class='suggest-item' data-code='${c}'>${c} — ${COUPONS[c].desc}</div>`)
+    .join('');
+
+  suggestBox.style.display = 'block';
+});
+
+suggestBox.addEventListener('click', e => {
+  let code = e.target.dataset.code;
+  if (!code) return;
+  input.value = code;
+  suggestBox.style.display = 'none';
+});
+
+/* ------------------------------
+   APPLY COUPON
+------------------------------ */
+const result = document.getElementById('couponResult');
+const info = document.getElementById('couponInfo');
+
+document.getElementById('applyCouponBtn').onclick = () => {
+  let code = input.value.toUpperCase();
+
+  if (!COUPONS[code]) {
+    result.textContent = 'Invalid coupon';
+    return;
+  }
+
+  let c = COUPONS[code];
+  finalTotal = baseTotal;
+
+  // BOGO
+  if (c.type === 'bogo') {
+    let item = cart.find(i => i.name === c.target);
+    if (!item || item.qty < 1) {
+      result.textContent = `Add ${c.target} to apply this coupon`;
+      return;
+    }
+    finalTotal -= item.price;
+  }
+
+  // Category
+  if (c.type === 'category') {
+    let discount = 0;
+    cart.forEach(i => {
+      if (CATEGORIES[i.name] === c.cat)
+        discount += i.price * i.qty * c.off;
+    });
+    finalTotal -= discount;
+  }
+
+  finalTotal = Math.round(finalTotal);
+
+  document.getElementById('totalBox').innerText = `Total: ₹${finalTotal}`;
+  result.innerHTML = `<span class='applied-tag'>${code} Applied</span>`;
+  info.style.display = 'block';
+  info.innerHTML = c.desc;
+};
+
+/* ------------------------------
+   PAYMENT FUNCTION
+------------------------------ */
+function payOnline() {
+  let notes = document.getElementById("cookNotes").value;
+  let cutlery = document.getElementById("cutleryCheck").checked;
+
+  localStorage.setItem("cook_instructions", notes);
+  localStorage.setItem("cutlery", cutlery ? "Yes" : "No");
+
+  localStorage.setItem("payment_method", "ONLINE");
+  localStorage.setItem("last_payment", finalTotal);
+
+  localStorage.removeItem("ci_cart");
+
+  window.location.href = "payment-success.html";
+}
+
+function confirmCOD() {
+  let notes = document.getElementById("cookNotes").value;
+  let cutlery = document.getElementById("cutleryCheck").checked;
+
+  localStorage.setItem("cook_instructions", notes);
+  localStorage.setItem("cutlery", cutlery ? "Yes" : "No");
+
+  localStorage.setItem("payment_method", "COD");
+  localStorage.removeItem("last_payment");   // ⭐ MOST IMPORTANT LINE
+
+  localStorage.removeItem("ci_cart");
+
+  window.location.href = "payment-success.html";
+}
+
+/* Show All Coupons On Load */
+input.focus();
+suggestBox.innerHTML = Object.keys(COUPONS)
+  .map(c => `<div class='suggest-item' data-code='${c}'>${c} — ${COUPONS[c].desc}</div>`)
+  .join('');
+suggestBox.style.display='block';
+</script>
+
+</body>
+</html>

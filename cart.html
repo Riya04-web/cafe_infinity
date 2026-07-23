@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cart - Cafe Infinity</title>
+  <style>
+    * { box-sizing:border-box; margin:0; padding:0; font-family:Arial, sans-serif; }
+    body { background:#fff8f0; color:#333; padding:18px; }
+    header { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+    a.btn { background:#4B2E05; color:#fff; padding:8px 12px; border-radius:6px; text-decoration:none; }
+    table { width:100%; border-collapse:collapse; margin-top:14px; background:#fff; }
+    th,td { padding:12px 10px; border-bottom:1px solid #eee; text-align:left; }
+    th { background:#4B2E05; color:#fff; font-weight:600; }
+    .qty-controls button { padding:6px 8px; margin:0 6px; border-radius:6px; border:none; cursor:pointer; }
+    .qty-controls .sub { background:#c62828; color:#fff; }
+    .qty-controls .add { background:#4B2E05; color:#fff; }
+    .remove { background:#eee; color:#c62828; border:none; padding:6px 8px; border-radius:6px; cursor:pointer; }
+    #grand { font-size:18px; margin-top:12px; }
+    @media (max-width:600px) { th, td { font-size:14px; } }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Your Cart 🛒</h1>
+    <div>
+      <a href="index.html" class="btn">← Back to Menu</a>
+      <button id="clearCartBtn" class="btn" style="background:#c62828;margin-left:8px;">Clear Cart</button>
+    </div>
+  </header>
+
+  <main>
+    <table aria-label="Cart table">
+      <thead>
+        <tr><th>Item</th><th>Price</th><th>Qty</th><th>Total</th><th>Remove</th></tr>
+      </thead>
+      <tbody id="cartBody"></tbody>
+    </table>
+
+    <div id="grand">Grand Total: ₹<span id="grandTotal">0</span></div>
+
+    <div style="margin-top:14px;">
+      <button id="printBtn" class="btn" style="background:#4B2E05;">Print Bill</button>
+    </div>
+    
+
+    <!-- ✅ Correct Placement of Proceed to Payment Button -->
+    <div style="margin-top:14px;">
+      <a href="payment.html">
+        <button style="padding:10px 20px; background:#3e2723; color:white; border:none; border-radius:6px; cursor:pointer;">
+          Proceed to Payment
+        </button>
+      </a>
+    </div>
+
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'ci_cart';
+
+    function loadCart() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      try { return JSON.parse(raw) || []; } catch { return []; }
+    }
+    function saveCart(cart) {
+      localStorage.setItem('ci_cart', JSON.stringify(cart));
+    }
+
+    function renderCart() {
+      const cart = loadCart();
+      const tbody = document.getElementById('cartBody');
+      tbody.innerHTML = '';
+      let grand = 0;
+
+      cart.forEach((it, idx) => {
+        const itemTotal = (it.price || 0) * (it.qty || 0);
+        grand += itemTotal;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${it.name}</td>
+          <td>₹${it.price}</td>
+          <td>
+            <span class="qty-controls">
+              <button class="sub" data-i="${idx}">−</button>
+              ${it.qty}
+              <button class="add" data-i="${idx}">+</button>
+            </span>
+          </td>
+          <td>₹${itemTotal}</td>
+          <td><button class="remove" data-i="${idx}">Remove</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('grandTotal').textContent = grand;
+      return cart;
+    }
+
+    // Quantity + Remove button logic
+    document.addEventListener('click', (e) => {
+      const target = e.target;
+      if (target.matches('.add')) {
+        const i = parseInt(target.dataset.i,10);
+        const cart = loadCart();
+        cart[i].qty = (cart[i].qty||0) + 1;
+        saveCart(cart);
+        renderCart();
+      } else if (target.matches('.sub')) {
+        const i = parseInt(target.dataset.i,10);
+        const cart = loadCart();
+        cart[i].qty = (cart[i].qty||0) - 1;
+        if (cart[i].qty < 1) cart.splice(i,1);
+        saveCart(cart);
+        renderCart();
+      } else if (target.matches('.remove')) {
+        const i = parseInt(target.dataset.i,10);
+        const cart = loadCart();
+        cart.splice(i,1);
+        saveCart(cart);
+        renderCart();
+      }
+    });
+
+    // Clear Cart
+    document.getElementById('clearCartBtn').addEventListener('click', () => {
+      if (confirm('Clear entire cart?')) {
+        saveCart([]);
+        renderCart();
+      }
+    });
+
+    // Print Bill
+    document.getElementById('printBtn').addEventListener('click', () => {
+      const cart = loadCart();
+      if (cart.length === 0) { alert('Cart is empty'); return; }
+      let html = `
+        <html><head><title>Bill - Cafe Infinity</title>
+        <style>body{font-family:Arial;padding:20px}h1{text-align:center}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #ddd;}th{background:#4B2E05;color:white}</style>
+        </head><body>
+        <h1>Cafe Infinity</h1>
+        <p><strong>Bill Receipt</strong></p>
+        <table><thead><tr><th>Item</th><th>Qty</th><th>Total</th></tr></thead><tbody>
+      `;
+      let grand = 0;
+      cart.forEach(it => {
+        const t = it.qty * it.price;
+        grand += t;
+        html += `<tr><td>${it.name}</td><td>${it.qty}</td><td>₹${t}</td></tr>`;
+      });
+      html += `</tbody></table><h3 style="margin-top:16px">Grand Total: ₹${grand}</h3><p>Thank you for your order!</p></body></html>`;
+      const w = window.open('', '_blank');
+      w.document.write(html);
+      w.document.close();
+      w.focus();
+      w.print();
+    });
+
+    // Load cart initially
+    renderCart();
+  </script>
+
+</body>
+</html>

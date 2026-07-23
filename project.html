@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cafe Infinity</title>
+  <style>
+    /* ===== Reset & Base ===== */
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { background: #fff8f0; color: #333; line-height: 1.6; }
+    a { text-decoration: none; color: inherit; }
+    h1, h2, h3 { margin-bottom: 10px; }
+
+    /* ===== Navbar ===== */
+    header { background: #3e2723; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
+    header h1 { font-size: 24px; }
+    nav a { margin: 0 10px; color: white; font-weight: bold; transition: 0.3s; }
+    nav a:hover { color: #ffcc80; }
+
+   /* ===== Hero Slider ===== */
+.hero-slider {
+  position: relative;
+  height: 80vh;
+  overflow: hidden;
+}
+.hero-slider .slide {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0; left: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+}
+.hero-slider .slide.active {
+  opacity: 1;
+}
+.hero-slider .caption {
+  position: absolute;
+  bottom: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  color: white;
+  background: rgba(0,0,0,0.5);
+  padding: 20px;
+  border-radius: 10px;
+}
+.hero-slider h2 { font-size: 40px; margin-bottom: 10px; }
+.hero-slider p { font-size: 18px; }
+
+
+    /* ===== Sections ===== */
+    section { padding: 50px 20px; max-width: 1000px; margin: auto; }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+    .card { background: white; border-radius: 10px; padding: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: 0.3s; }
+    .card:hover { transform: translateY(-5px); }
+    .special { border: 2px solid #ff9800; }
+
+    button { background: #3e2723; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; transition: 0.3s; }
+    button:hover { background: #5d4037; }
+
+    form input, form textarea, form select { width: 100%; padding: 10px; margin: 10px 0; border-radius: 5px; border: 1px solid #ccc; }
+    form input[type="submit"] { background: #3e2723; color: white; border: none; cursor: pointer; }
+    form input[type="submit"]:hover { background: #5d4037; }
+
+    /* ===== Wishlist ===== */
+    #wishlist { background: #fff3e0; padding: 20px; border-radius: 10px; }
+
+    /* ===== Virtual Tour ===== */
+    iframe { width: 100%; height: 300px; border: none; border-radius: 10px; }
+
+    /* ===== Footer ===== */
+    footer { background: #3e2723; color: white; text-align: center; padding: 20px; margin-top: 30px; }
+    footer a { color: #ffcc80; margin: 0 10px; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header>
+    <h1>Cafe Infinity</h1>
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#menu">Menu</a>
+      <a href="#order">Order</a>
+      <a href="#wishlist">Wishlist</a>
+      <a href="#booking">Booking</a>
+      <a href="#giftcards">Gift Cards</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#tour">Virtual Tour</a>
+    </nav>
+  </header>
+
+  <!-- Hero Slider -->
+<section class="hero-slider" id="home">
+  <div class="slide active" style="background-image: url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1600&q=80');">
+    <div class="caption">
+      <h2>Welcome to Cafe Infinity</h2>
+      <p>Where every sip & bite is infinite happiness ☕🍰</p>
+    </div>
+  </div>
+
+  <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=1600&q=80');">
+    <div class="caption">
+      <h2>Special Offer: Buy 1 Get 1 Free</h2>
+      <p>On all Cappuccinos this week!</p>
+    </div>
+  </div>
+
+  <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1600&q=80');">
+    <div class="caption">
+      <h2>Chef’s Pick</h2>
+      <p>Try our signature Infinity Chocolate Cake 🍫</p>
+    </div>
+  </div>
+</section>
+
+
+  <!-- Menu -->
+  <section id="menu">
+    <h2>Our Menu</h2>
+    <div class="menu-grid">
+      <div class="card special">
+        <h3>Chef’s Special Latte</h3>
+        <p>Rich espresso with creamy foam and spices</p>
+        <p><b>₹180</b></p>
+        <button onclick="addToWishlist('Chef’s Special Latte')">Add to Wishlist</button>
+      </div>
+      <div class="card">
+        <h3>Classic Cappuccino</h3>
+        <p>Perfect balance of espresso, milk & froth</p>
+        <p><b>₹150</b></p>
+        <button onclick="addToWishlist('Classic Cappuccino')">Add to Wishlist</button>
+      </div>
+      <div class="card special">
+        <h3>Infinity Chocolate Cake</h3>
+        <p>Signature dessert with layers of chocolate</p>
+        <p><b>₹250</b></p>
+        <button onclick="addToWishlist('Infinity Chocolate Cake')">Add to Wishlist</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Order -->
+  <section id="order">
+    <h2>Place Your Order</h2>
+    <form>
+      <input type="text" placeholder="Your Name" required>
+      <input type="text" placeholder="Food Item" required>
+      <input type="number" placeholder="Quantity" required>
+      <input type="text" placeholder="Address" required>
+      <input type="submit" value="Submit Order">
+    </form>
+  </section>
+
+  <!-- Wishlist -->
+  <section id="wishlist">
+    <h2>My Wishlist</h2>
+    <ul id="wishlistItems"></ul>
+  </section>
+
+  <!-- Table Booking -->
+  <section id="booking">
+    <h2>Book a Table</h2>
+    <form>
+      <input type="text" placeholder="Your Name" required>
+      <input type="date" required>
+      <input type="time" required>
+      <select>
+        <option>2 People</option>
+        <option>4 People</option>
+        <option>6 People</option>
+      </select>
+      <input type="submit" value="Reserve Table">
+    </form>
+  </section>
+
+  <!-- Gift Cards -->
+  <section id="giftcards">
+    <h2>Buy a Gift Card</h2>
+    <p>Surprise your loved ones with a Cafe Infinity digital gift card 🎁</p>
+    <form>
+      <input type="text" placeholder="Recipient Email" required>
+      <input type="number" placeholder="Amount (₹)" required>
+      <input type="submit" value="Purchase">
+    </form>
+  </section>
+
+  <!-- Reviews -->
+<form action="review.php" method="POST">
+  <input type="text" name="name" placeholder="Your Name" required>
+  <textarea name="review" placeholder="Write your review..." required></textarea>
+  <input type="submit" value="Submit Review">
+</form>
+
+
+  <!-- Virtual Tour -->
+  <section id="tour">
+    <h2>360° Virtual Café Tour</h2>
+    <iframe src="https://momento360.com/e/u/5a8e7a9bcd3c47c6a8/example360view"></iframe>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2025 Cafe Infinity | Follow us: 
+      <a href="#">Instagram</a> | 
+      <a href="#">Facebook</a> | 
+      <a href="#">Twitter</a>
+    </p>
+  </footer>
+
+  <script>
+    // ===== Hero Slider Auto-Slide =====
+let currentSlide = 0;
+const slides = document.querySelectorAll(".hero-slider .slide");
+
+function showSlide(index) {
+  slides.forEach((slide, i) => {
+    slide.classList.toggle("active", i === index);
+  });
+}
+
+function nextSlide() {
+  currentSlide = (currentSlide + 1) % slides.length;
+  showSlide(currentSlide);
+}
+
+// auto-change every 3 seconds
+setInterval(nextSlide, 3000);
+
+    // Wishlist functionality
+    const wishlist = [];
+    function addToWishlist(item) {
+      if (!wishlist.includes(item)) {
+        wishlist.push(item);
+        displayWishlist();
+      }
+    }
+    function displayWishlist() {
+      const list = document.getElementById("wishlistItems");
+      list.innerHTML = "";
+      wishlist.forEach(i => {
+        const li = document.createElement("li");
+        li.textContent = i;
+        list.appendChild(li);
+      });
+    }
+  </script>
+</body>
+</html>
