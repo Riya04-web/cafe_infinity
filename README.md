@@ -47,7 +47,7 @@ The project includes:
 - HTML5
 - CSS3
 - JavaScript
-- Bootstrap
+
 
 ### Backend
 - PHP
