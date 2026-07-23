@@ -21,7 +21,6 @@ The project includes:
 ## ✨ Features
 
 ### 👤 User Features
-- User registration and login
 - Browse food and beverage menu
 - View available products
 - Add items to cart
